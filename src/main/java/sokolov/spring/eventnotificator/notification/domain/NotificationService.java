@@ -1,6 +1,8 @@
 package sokolov.spring.eventnotificator.notification.domain;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import sokolov.spring.eventnotificator.notification.api.FieldChangeDateTime;
 import sokolov.spring.eventnotificator.notification.api.FieldChangeInteger;
 import sokolov.spring.eventnotificator.notification.api.FieldChangeString;
@@ -8,6 +10,7 @@ import sokolov.spring.eventnotificator.notification.db.NotificationEntity;
 import sokolov.spring.eventnotificator.notification.db.NotificationRepository;
 import sokolov.spring.eventnotificator.security.jwt.AuthenticationService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -16,14 +19,15 @@ public class NotificationService {
     private final AuthenticationService authenticationService;
     private final NotificationRepository notificationRepository;
 
-    public NotificationService(AuthenticationService authenticationService, NotificationRepository notificationRepository) {
+    public NotificationService(AuthenticationService authenticationService,
+                               NotificationRepository notificationRepository) {
         this.authenticationService = authenticationService;
         this.notificationRepository = notificationRepository;
     }
 
-    public List<Notification> getAllNotification(){
+    public List<Notification> getAllNotification() {
 
-        Long userId  = authenticationService.getCurrentUserId();
+        Long userId = authenticationService.getCurrentUserId();
 
         return notificationRepository.findAllByUserId(userId)
                 .stream()
@@ -31,9 +35,14 @@ public class NotificationService {
                 .toList();
     }
 
-    private Notification to (NotificationEntity notificationEntity){
+    private Notification to(NotificationEntity notificationEntity) {
         return new Notification(
                 notificationEntity.getEventId(),
+                notificationEntity.getUserId(),
+                notificationEntity.getChangedUserId(),
+                notificationEntity.getOwnerId(),
+                notificationEntity.getCreatedAt(),
+                notificationEntity.getRead(),
                 new FieldChangeString(notificationEntity.getOldName(), notificationEntity.getNewName()),
                 new FieldChangeInteger(notificationEntity.getOldMaxPlaces(), notificationEntity.getNewMaxPlaces()),
                 new FieldChangeDateTime(notificationEntity.getOldDate(), notificationEntity.getNewDate()),
@@ -42,7 +51,51 @@ public class NotificationService {
                 new FieldChangeInteger(notificationEntity.getOldLocationId().intValue(),
                         notificationEntity.getNewLocationId().intValue())
         );
+    }
 
+    private NotificationEntity from(Notification notification){
+        var result = new NotificationEntity();
+        result.setUserId(notification.userId());
+        result.setChangedUserId(notification.changedUserId());
+        result.setOwnerId(notification.ownerId());
+        result.setCreatedAt(notification.createdAt());
+        result.setOldName(notification.name().oldValue());
+        result.setNewName(notification.name().newValue());
+        result.setOldMaxPlaces(notification.maxPlaces().oldValue());
+                result.setNewMaxPlaces(notification.maxPlaces().newValue());
+        result.setOldDate(notification.date().oldValue());
+        result.setNewDate(notification.date().newValue());
+        result.setOldCost(notification.cost().oldValue());
+        result.setNewCost(notification.cost().newValue());
+        result.setOldDuration(notification.duration().oldValue());
+        result.setNewDuration(notification.duration().newValue());
+        result.setOldLocationId(notification.locationId().oldValue().longValue());
+        result.setNewLocationId(notification.locationId().newValue().longValue());
+        return result;
+    }
+
+    public void saveAll(List<Notification> notifications) {
+        notifications.forEach(this::save);
+    }
+
+    public void save(Notification notification){
+        notificationRepository.save(from(notification));
 
     }
+
+    @Transactional
+    @Modifying
+    public void setNotificationsRead(List<Long> notifications) {
+        notifications.forEach(this::setNotificationRead);
+    }
+
+    @Transactional
+    @Modifying
+    public void setNotificationRead(Long notificationRead){
+
+        var notify = notificationRepository.getReferenceById(notificationRead);
+        notify.setRead(true);
+
+    }
+
 }

@@ -7,13 +7,12 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
-import java.util.Set;
 
 @Component
 public class JwtTokenManager {
 
     private final long expirationDate;
-    private final SecretKey key ;
+    private final SecretKey key;
 
     public JwtTokenManager(
             @Value("${jwt.lifetime}") long expirationDate,
@@ -22,18 +21,18 @@ public class JwtTokenManager {
         this.key = Keys.hmacShaKeyFor(key.getBytes());
     }
 
-    public String generateToken (String login){
+    public String generateToken(String login) {
 
         return Jwts.builder()
                 .subject(login)
                 .signWith(key)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis()+ expirationDate))
+                .expiration(new Date(System.currentTimeMillis() + expirationDate))
                 .compact();
 
     }
 
-    public String getLoginFromToken(String jwt){
+    public String getLoginFromToken(String jwt) {
         return Jwts.parser()
                 .verifyWith(key)
                 .build()
@@ -42,7 +41,7 @@ public class JwtTokenManager {
                 .getSubject();
     }
 
-    public String getIdFromToken(String jwt){
+    public String getIdFromToken(String jwt) {
         return Jwts.parser()
                 .verifyWith(key)
                 .build()
@@ -51,7 +50,7 @@ public class JwtTokenManager {
                 .getId();
     }
 
-    public String getAudienceFromToken(String jwt){
+    public String getAudienceFromToken(String jwt) {
         return Jwts.parser()
                 .verifyWith(key)
                 .build()

@@ -53,7 +53,7 @@ public class NotificationEntity {
     @Column(name = "old_status")
     private EventStatus oldStatus;
     @Column(name = "newStatus")
-    private EventStatus status;
+    private EventStatus newStatus;
     @Column(name = "created")
     private LocalDateTime createdAt;
 
@@ -208,12 +208,12 @@ public class NotificationEntity {
         this.oldStatus = oldStatus;
     }
 
-    public EventStatus getStatus() {
-        return status;
+    public EventStatus getNewStatus() {
+        return newStatus;
     }
 
-    public void setStatus(EventStatus status) {
-        this.status = status;
+    public void setNewStatus(EventStatus status) {
+        this.newStatus = status;
     }
 
     public LocalDateTime getCreatedAt() {

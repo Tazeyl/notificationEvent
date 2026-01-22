@@ -16,9 +16,9 @@ public class AuthenticationService {
         this.jwtTokenManager = jwtTokenManager;
     }
 
-    public Long getCurrentUserId(){
+    public Long getCurrentUserId() {
         var scHolder = SecurityContextHolder.getContext();
-        if (scHolder.getAuthentication() == null){
+        if (scHolder.getAuthentication() == null) {
             throw new IllegalArgumentException("user not authentication");
         }
         return Long.parseLong(String.valueOf(scHolder.getAuthentication().getCredentials()));

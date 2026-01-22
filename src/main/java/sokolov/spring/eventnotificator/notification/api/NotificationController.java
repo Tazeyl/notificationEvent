@@ -4,9 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import sokolov.spring.eventnotificator.notification.domain.Notification;
 import sokolov.spring.eventnotificator.notification.domain.NotificationService;
 
@@ -35,8 +33,19 @@ public class NotificationController {
         );
     }
 
+    @PostMapping
+    public ResponseEntity<Void> setNotificationsRead(
+            @RequestBody List<Long> notifications
+    ) {
+        LOGGER.info("setAllNotificationByUser() :");
+        notificationService.setNotificationsRead(notifications);
 
-    private NotificationDTO to (Notification notification){
+
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+
+    private NotificationDTO to(Notification notification) {
         return new NotificationDTO(
                 notification.eventId(),
                 new FieldChangeString(notification.name().oldValue(), notification.name().newValue()),
