@@ -29,10 +29,10 @@ public class NotificationEventsService {
         notificationService.saveAll(to(value));
     }
 
-    private List<Notification> to(NotificationEvent notificationEvent){
+    private List<Notification> to(NotificationEvent notificationEvent) {
         List<Notification> result = new ArrayList<>();
         notificationEvent.registrUsersId().forEach(
-                t-> result.add( new Notification(
+                t -> result.add(new Notification(
                         notificationEvent.eventId(),
                         t,
                         notificationEvent.changedUserId(),
@@ -55,7 +55,7 @@ public class NotificationEventsService {
     }
 
 
-    private LocalDateTime parseStringToDate(String str){
+    private LocalDateTime parseStringToDate(String str) {
         return LocalDateTime.parse(str, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     }
 

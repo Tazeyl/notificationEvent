@@ -17,7 +17,7 @@ public class NotificationListener {
     @KafkaListener(topics = "${kafka.topics.notification}", containerFactory = "containerFactory")
     public void listenerNotifications(
             ConsumerRecord<Long, NotificationEvent> record
-    ){
+    ) {
         notificationService.saveNotificationEvent(record.value());
 
     }

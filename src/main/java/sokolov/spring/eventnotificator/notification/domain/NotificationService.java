@@ -10,7 +10,6 @@ import sokolov.spring.eventnotificator.notification.db.NotificationEntity;
 import sokolov.spring.eventnotificator.notification.db.NotificationRepository;
 import sokolov.spring.eventnotificator.security.jwt.AuthenticationService;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -53,7 +52,7 @@ public class NotificationService {
         );
     }
 
-    private NotificationEntity from(Notification notification){
+    private NotificationEntity from(Notification notification) {
         var result = new NotificationEntity();
         result.setUserId(notification.userId());
         result.setChangedUserId(notification.changedUserId());
@@ -62,7 +61,7 @@ public class NotificationService {
         result.setOldName(notification.name().oldValue());
         result.setNewName(notification.name().newValue());
         result.setOldMaxPlaces(notification.maxPlaces().oldValue());
-                result.setNewMaxPlaces(notification.maxPlaces().newValue());
+        result.setNewMaxPlaces(notification.maxPlaces().newValue());
         result.setOldDate(notification.date().oldValue());
         result.setNewDate(notification.date().newValue());
         result.setOldCost(notification.cost().oldValue());
@@ -78,7 +77,7 @@ public class NotificationService {
         notifications.forEach(this::save);
     }
 
-    public void save(Notification notification){
+    public void save(Notification notification) {
         notificationRepository.save(from(notification));
 
     }
@@ -91,7 +90,7 @@ public class NotificationService {
 
     @Transactional
     @Modifying
-    public void setNotificationRead(Long notificationRead){
+    public void setNotificationRead(Long notificationRead) {
 
         var notify = notificationRepository.getReferenceById(notificationRead);
         notify.setRead(true);
