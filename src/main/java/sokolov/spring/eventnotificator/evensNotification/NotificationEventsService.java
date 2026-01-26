@@ -1,6 +1,8 @@
 package sokolov.spring.eventnotificator.evensNotification;
 
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import sokolov.spring.eventnotificator.notification.api.FieldChangeDateTime;
 import sokolov.spring.eventnotificator.notification.api.FieldChangeInteger;
@@ -17,6 +19,8 @@ import java.util.List;
 @Service
 public class NotificationEventsService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(NotificationEventsService.class);
+
     private final NotificationService notificationService;
 
     public NotificationEventsService(NotificationService notificationService) {
@@ -25,7 +29,7 @@ public class NotificationEventsService {
 
 
     public void saveNotificationEvent(NotificationEvent value) {
-
+        LOGGER.info("get Notification {}", value);
         notificationService.saveAll(to(value));
     }
 
