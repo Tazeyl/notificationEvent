@@ -30,7 +30,7 @@ public class NotificationController {
         LOGGER.info("getAllNotificationByUser() :");
 
         return ResponseEntity.status(HttpStatus.OK).body(
-                notificationService.getAllNotification().stream()
+                notificationService.getAllUnReadNotification().stream()
                         .map(this::to)
                         .toList()
         );

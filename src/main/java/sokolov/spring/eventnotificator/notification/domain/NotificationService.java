@@ -1,6 +1,5 @@
 package sokolov.spring.eventnotificator.notification.domain;
 
-import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.repository.Modifying;
@@ -32,15 +31,18 @@ public class NotificationService {
         this.schedulerConfig = schedulerConfig;
     }
 
-    public List<Notification> getAllNotification() {
+    public List<Notification> getAllUnReadNotification() {
 
         Long userId = authenticationService.getCurrentUserId();
 
-        return notificationRepository.findAllByUserId(userId).stream().map(this::to).toList();
+        return notificationRepository.findAllByUserIdAndIsReadFalse(userId, false).stream().map(this::to).toList();
     }
 
     private Notification to(NotificationEntity notificationEntity) {
-        return new Notification(notificationEntity.getId(), notificationEntity.getEventId(), notificationEntity.getUserId(), notificationEntity.getChangedUserId(), notificationEntity.getOwnerId(), notificationEntity.getCreatedAt(), notificationEntity.getRead(), new FieldChangeString(notificationEntity.getOldName(), notificationEntity.getNewName()), new FieldChangeInteger(notificationEntity.getOldMaxPlaces(), notificationEntity.getNewMaxPlaces()), new FieldChangeDateTime(notificationEntity.getOldDate(), notificationEntity.getNewDate()), new FieldChangeInteger(notificationEntity.getOldCost(), notificationEntity.getNewCost()), new FieldChangeInteger(notificationEntity.getOldDuration(), notificationEntity.getNewDuration()), new FieldChangeInteger(notificationEntity.getOldLocationId().intValue(), notificationEntity.getNewLocationId().intValue()), new FieldChangeString(notificationEntity.getOldStatus().toString(), notificationEntity.getNewStatus().toString()));
+        return new Notification(notificationEntity.getId(), notificationEntity.getEventId(), notificationEntity.getUserId(), notificationEntity.getChangedUserId(), notificationEntity.getOwnerId(), notificationEntity.getCreatedAt(), notificationEntity.getRead(), new FieldChangeString(notificationEntity.getOldName(), notificationEntity.getNewName()), new FieldChangeInteger(notificationEntity.getOldMaxPlaces(), notificationEntity.getNewMaxPlaces()), new FieldChangeDateTime(notificationEntity.getOldDate(), notificationEntity.getNewDate()), new FieldChangeInteger(notificationEntity.getOldCost(), notificationEntity.getNewCost()), new FieldChangeInteger(notificationEntity.getOldDuration(), notificationEntity.getNewDuration()), new FieldChangeInteger(notificationEntity.getOldLocationId().intValue(), notificationEntity.getNewLocationId().intValue()),
+                new FieldChangeString(notificationEntity.getOldStatus() == null? null:
+                        notificationEntity.getOldStatus().toString(),
+                        notificationEntity.getNewStatus() == null? null: notificationEntity.getNewStatus().toString()));
     }
 
     private NotificationEntity from(Notification notification) {
