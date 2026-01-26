@@ -1,5 +1,6 @@
 package sokolov.spring.eventnotificator.notification.domain;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,6 +16,7 @@ import sokolov.spring.eventnotificator.security.jwt.AuthenticationService;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class NotificationService {
@@ -24,9 +26,7 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final SchedulerConfig schedulerConfig;
 
-    public NotificationService(AuthenticationService authenticationService,
-                               NotificationRepository notificationRepository,
-                               SchedulerConfig schedulerConfig) {
+    public NotificationService(AuthenticationService authenticationService, NotificationRepository notificationRepository, SchedulerConfig schedulerConfig) {
         this.authenticationService = authenticationService;
         this.notificationRepository = notificationRepository;
         this.schedulerConfig = schedulerConfig;
@@ -36,30 +36,11 @@ public class NotificationService {
 
         Long userId = authenticationService.getCurrentUserId();
 
-        return notificationRepository.findAllByUserId(userId)
-                .stream()
-                .map(this::to)
-                .toList();
+        return notificationRepository.findAllByUserId(userId).stream().map(this::to).toList();
     }
 
     private Notification to(NotificationEntity notificationEntity) {
-        return new Notification(
-                notificationEntity.getId(),
-                notificationEntity.getEventId(),
-                notificationEntity.getUserId(),
-                notificationEntity.getChangedUserId(),
-                notificationEntity.getOwnerId(),
-                notificationEntity.getCreatedAt(),
-                notificationEntity.getRead(),
-                new FieldChangeString(notificationEntity.getOldName(), notificationEntity.getNewName()),
-                new FieldChangeInteger(notificationEntity.getOldMaxPlaces(), notificationEntity.getNewMaxPlaces()),
-                new FieldChangeDateTime(notificationEntity.getOldDate(), notificationEntity.getNewDate()),
-                new FieldChangeInteger(notificationEntity.getOldCost(), notificationEntity.getNewCost()),
-                new FieldChangeInteger(notificationEntity.getOldDuration(), notificationEntity.getNewDuration()),
-                new FieldChangeInteger(notificationEntity.getOldLocationId().intValue(),
-                        notificationEntity.getNewLocationId().intValue()),
-                new FieldChangeString(notificationEntity.getOldStatus().toString(), notificationEntity.getNewStatus().toString())
-        );
+        return new Notification(notificationEntity.getId(), notificationEntity.getEventId(), notificationEntity.getUserId(), notificationEntity.getChangedUserId(), notificationEntity.getOwnerId(), notificationEntity.getCreatedAt(), notificationEntity.getRead(), new FieldChangeString(notificationEntity.getOldName(), notificationEntity.getNewName()), new FieldChangeInteger(notificationEntity.getOldMaxPlaces(), notificationEntity.getNewMaxPlaces()), new FieldChangeDateTime(notificationEntity.getOldDate(), notificationEntity.getNewDate()), new FieldChangeInteger(notificationEntity.getOldCost(), notificationEntity.getNewCost()), new FieldChangeInteger(notificationEntity.getOldDuration(), notificationEntity.getNewDuration()), new FieldChangeInteger(notificationEntity.getOldLocationId().intValue(), notificationEntity.getNewLocationId().intValue()), new FieldChangeString(notificationEntity.getOldStatus().toString(), notificationEntity.getNewStatus().toString()));
     }
 
     private NotificationEntity from(Notification notification) {
@@ -103,9 +84,19 @@ public class NotificationService {
 
     @Transactional
     @Modifying
-    public void setNotificationRead(Long notificationRead) {
+    public void setNotificationRead(Long notificationId) {
+        Long currentUserId = authenticationService.getCurrentUserId();
+        if (!notificationRepository.existsById(notificationId)) {
+            LOGGER.error("Уведомление не найдено. user = {}, notificationId = {}", currentUserId, notificationId);
+            return;
+        }
+        NotificationEntity notify = notificationRepository.getReferenceById(notificationId);
 
-        var notify = notificationRepository.getReferenceById(notificationRead);
+        if (!Objects.equals(notify.getUserId(), currentUserId)) {
+            LOGGER.error("Уведомление не относится к пользователю = {}, notify = {}", currentUserId, notificationId);
+            return;
+        }
+
         notify.setRead(true);
 
     }

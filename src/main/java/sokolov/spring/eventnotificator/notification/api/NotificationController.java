@@ -1,9 +1,11 @@
 package sokolov.spring.eventnotificator.notification.api;
 
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import sokolov.spring.eventnotificator.notification.domain.Notification;
 import sokolov.spring.eventnotificator.notification.domain.NotificationService;
@@ -23,6 +25,7 @@ public class NotificationController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority(\"USER\")")
     public ResponseEntity<List<NotificationDTO>> getAllNotificationByUser() {
         LOGGER.info("getAllNotificationByUser() :");
 
@@ -34,11 +37,12 @@ public class NotificationController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyAuthority(\"USER\")")
     public ResponseEntity<Void> setNotificationsRead(
-            @RequestBody List<Long> notifications
+            @RequestBody @Valid NotificationIds notifications
     ) {
         LOGGER.info("setAllNotificationByUser() :");
-        notificationService.setNotificationsRead(notifications);
+        notificationService.setNotificationsRead(notifications.notificationIds());
 
 
         return ResponseEntity.status(HttpStatus.OK).build();
