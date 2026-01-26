@@ -8,8 +8,10 @@ import sokolov.spring.eventnotificator.notification.api.FieldChangeInteger;
 import sokolov.spring.eventnotificator.notification.api.FieldChangeString;
 import sokolov.spring.eventnotificator.notification.db.NotificationEntity;
 import sokolov.spring.eventnotificator.notification.db.NotificationRepository;
+import sokolov.spring.eventnotificator.schedule.SchedulerConfig;
 import sokolov.spring.eventnotificator.security.jwt.AuthenticationService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -17,11 +19,14 @@ public class NotificationService {
 
     private final AuthenticationService authenticationService;
     private final NotificationRepository notificationRepository;
+    private final SchedulerConfig schedulerConfig;
 
     public NotificationService(AuthenticationService authenticationService,
-                               NotificationRepository notificationRepository) {
+                               NotificationRepository notificationRepository,
+                               SchedulerConfig schedulerConfig) {
         this.authenticationService = authenticationService;
         this.notificationRepository = notificationRepository;
+        this.schedulerConfig = schedulerConfig;
     }
 
     public List<Notification> getAllNotification() {
@@ -36,6 +41,7 @@ public class NotificationService {
 
     private Notification to(NotificationEntity notificationEntity) {
         return new Notification(
+                notificationEntity.getId(),
                 notificationEntity.getEventId(),
                 notificationEntity.getUserId(),
                 notificationEntity.getChangedUserId(),
@@ -48,12 +54,14 @@ public class NotificationService {
                 new FieldChangeInteger(notificationEntity.getOldCost(), notificationEntity.getNewCost()),
                 new FieldChangeInteger(notificationEntity.getOldDuration(), notificationEntity.getNewDuration()),
                 new FieldChangeInteger(notificationEntity.getOldLocationId().intValue(),
-                        notificationEntity.getNewLocationId().intValue())
+                        notificationEntity.getNewLocationId().intValue()),
+                new FieldChangeString(notificationEntity.getOldStatus().toString(), notificationEntity.getNewStatus().toString())
         );
     }
 
     private NotificationEntity from(Notification notification) {
         var result = new NotificationEntity();
+        result.setEventId(notification.eventId());
         result.setUserId(notification.userId());
         result.setChangedUserId(notification.changedUserId());
         result.setOwnerId(notification.ownerId());
@@ -70,6 +78,8 @@ public class NotificationService {
         result.setNewDuration(notification.duration().newValue());
         result.setOldLocationId(notification.locationId().oldValue().longValue());
         result.setNewLocationId(notification.locationId().newValue().longValue());
+        result.setOldStatus(EventStatus.valueOf(notification.status().oldValue()));
+        result.setNewStatus(EventStatus.valueOf(notification.status().newValue()));
         return result;
     }
 
@@ -97,4 +107,8 @@ public class NotificationService {
 
     }
 
+    public void scheduleNotification() {
+        var time = LocalDateTime.now().minusDays(schedulerConfig.getLifeTime());
+        notificationRepository.deleteAllByCreatedAtBefore(time);
+    }
 }

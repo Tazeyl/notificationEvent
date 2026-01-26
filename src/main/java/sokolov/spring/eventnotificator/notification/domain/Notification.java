@@ -7,6 +7,7 @@ import sokolov.spring.eventnotificator.notification.api.FieldChangeString;
 import java.time.LocalDateTime;
 
 public record Notification(
+        Long notificationId,
         Long eventId,
         Long userId,
         Long changedUserId,
@@ -18,5 +19,6 @@ public record Notification(
         FieldChangeDateTime date,
         FieldChangeInteger cost,
         FieldChangeInteger duration,
-        FieldChangeInteger locationId) {
+        FieldChangeInteger locationId,
+        FieldChangeString status) {
 }

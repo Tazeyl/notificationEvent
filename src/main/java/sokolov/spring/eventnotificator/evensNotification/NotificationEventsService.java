@@ -33,6 +33,7 @@ public class NotificationEventsService {
         List<Notification> result = new ArrayList<>();
         notificationEvent.registrUsersId().forEach(
                 t -> result.add(new Notification(
+                        null,
                         notificationEvent.eventId(),
                         t,
                         notificationEvent.changedUserId(),
@@ -46,7 +47,8 @@ public class NotificationEventsService {
                         new FieldChangeInteger(notificationEvent.oldCost(), notificationEvent.newCost()),
                         new FieldChangeInteger(notificationEvent.oldDuration(), notificationEvent.newDuration()),
                         new FieldChangeInteger(notificationEvent.oldLocationId().intValue(),
-                                notificationEvent.newLocationId().intValue())
+                                notificationEvent.newLocationId().intValue()),
+                        new FieldChangeString(notificationEvent.oldStatus(), notificationEvent.newStatus())
                 ))
 
         );
